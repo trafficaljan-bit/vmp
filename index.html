@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ВМП 2021 — Главная навигация по всем частям теста</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e3ec 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 32px 24px;
+            min-height: 100vh;
+        }
+
+        /* основной контейнер */
+        .portal {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* шапка с главным заголовком */
+        .hero {
+            background: #0b2f44;
+            border-radius: 56px;
+            padding: 2rem 2rem 2rem 2.5rem;
+            margin-bottom: 2.5rem;
+            color: white;
+            box-shadow: 0 18px 30px -12px rgba(0,0,0,0.25);
+            transition: all 0.2s;
+        }
+
+        .hero h1 {
+            font-size: 2.7rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 span {
+            background: #ffb74d;
+            font-size: 1.5rem;
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            color: #1f3e4b;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-top: 12px;
+            opacity: 0.85;
+            max-width: 85%;
+        }
+
+        .stats-overview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin-bottom: 48px;
+            justify-content: space-between;
+        }
+
+        .card-stats {
+            background: white;
+            border-radius: 48px;
+            padding: 20px 32px;
+            flex: 1;
+            min-width: 180px;
+            box-shadow: 0 12px 22px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .card-stats h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #1f6392;
+            margin-bottom: 12px;
+        }
+
+        .card-stats .big-number {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #0a2f3f;
+        }
+
+        .badge-reset {
+            background: #fef5e7;
+            border-radius: 100px;
+            padding: 8px 20px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #f0dbc0;
+        }
+
+        .badge-reset:hover {
+            background: #ffe0b5;
+            transform: scale(0.98);
+        }
+
+        /* сетка модулей */
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+            margin-bottom: 48px;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 40px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(0px);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .module-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 36px -12px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            background: #1f5a7a;
+            padding: 20px 24px;
+            color: white;
+        }
+
+        .card-header h2 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .card-header .range {
+            font-size: 0.9rem;
+            background: #ffb74d;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #1e3b4b;
+        }
+
+        .card-body {
+            padding: 22px 24px 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .desc {
+            color: #2c4c66;
+            font-weight: 500;
+            line-height: 1.4;
+            border-left: 4px solid #ffb74d;
+            padding-left: 16px;
+            margin: 6px 0;
+        }
+
+        .progress-info {
+            background: #f0f4fa;
+            border-radius: 32px;
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .progress-bar-bg {
+            background: #dce5ef;
+            border-radius: 30px;
+            height: 10px;
+            width: 100%;
+            margin: 8px 0 4px;
+        }
+
+        .progress-fill {
+            background: #2c8740;
+            width: 0%;
+            height: 10px;
+            border-radius: 30px;
+            transition: width 0.2s;
+        }
+
+        .score-text {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .btn-start {
+            background: #1f6392;
+            border: none;
+            padding: 14px 0;
+            font-weight: 800;
+            font-size: 1rem;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            width: 100%;
+            margin-top: 8px;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-start:hover {
+            background: #0e4a6e;
+            transform: scale(0.98);
+        }
+
+        .reset-all-btn {
+            background: #4a627a;
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .reset-all-btn:hover {
+            background: #2e4a6b;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #1f5a7a;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 24px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 20px 16px;
+            }
+            .hero h1 {
+                font-size: 1.9rem;
+            }
+            .hero p {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="portal">
+    <div class="hero">
+        <h1>
+            🩺 Военно-медицинская подготовка <span>ВМП 2021</span>
+        </h1>
+        <p>Полный сборник тестовых заданий: 350 вопросов по токсикологии, антидотам, этапам медэвакуации, ситуационным задачам.<br>
+        Выберите любую часть — прогресс сохраняется автономно в каждой части.</p>
+    </div>
+
+    <!-- панель общей статистики и глобальный сброс -->
+    <div class="stats-overview">
+        <div class="card-stats">
+            <h3>📚 Всего вопросов</h3>
+            <div class="big-number">350</div>
+            <div style="font-size: 0.85rem; margin-top: 8px;">7 частей по 50 вопросов</div>
+        </div>
+        <div class="card-stats" id="globalCorrectStats">
+            <h3>✅ Суммарно верно</h3>
+            <div class="big-number" id="totalCorrectSum">0</div>
+            <div style="font-size: 0.85rem;">прогресс по всем частям</div>
+        </div>
+        <div class="card-stats" id="globalAnsweredStats">
+            <h3>📝 Отвечено всего</h3>
+            <div class="big-number" id="totalAnsweredSum">0</div>
+            <div style="font-size: 0.85rem;">из 350</div>
+        </div>
+        <div class="badge-reset" id="globalMasterReset">
+            🔄 Сбросить ВСЕ тесты (все 7 частей)
+        </div>
+    </div>
+
+    <!-- динамическая сетка модулей -->
+    <div class="module-grid" id="moduleGrid"></div>
+    <div class="footer-note">
+        💾 Каждая часть хранит собственные ответы в localStorage. Чтобы полностью обнулить весь тест — нажмите «Сбросить ВСЕ тесты».<br>
+        ⚡ После ответа на все вопросы в части вы сможете увидеть результат (проходной балл >30). Удачи!
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // Определение конфигурации всех 7 частей (соответствует файлам vmp1...vmp7)
+    // Указываем: заголовок, диапазон вопросов, путь к файлу, ключ хранилища, общее кол-во вопросов (50)
+    // --------------------------------------------------------------
+    const MODULES = [
+        { id: 1, title: "Часть 1 · Высокотоксичные вещества", range: "вопросы 1–50",   desc: "ОВ нейротоксического действия, антидоты, цитотоксиканты, иприт, люизит, угарный газ, фосген", file: "vmp1.html", storageKey: "vmp_test_part1_fixed", totalQ: 50, baseIndex: 0 },
+        { id: 2, title: "Часть 2 · Антидоты, ФОВ, разведка", range: "вопросы 51–100",  desc: "ФОС, лакриматоры, люизит, гопкалит, химическая разведка, отравления дихлорэтаном и цианидами", file: "vmp2.html", storageKey: "vmp_test_part2", totalQ: 50, baseIndex: 50 },
+        { id: 3, title: "Часть 3 · Клинические формы", range: "вопросы 101–150", desc: "миотическая форма, алгогены, отравления метанолом, ипритом, пульмонотоксиканты, дозиметрия", file: "vmp3.html", storageKey: "vmp_test_part3", totalQ: 50, baseIndex: 100 },
+        { id: 4, title: "Часть 4 · Иприт, люизит, цианиды", range: "вопросы 151–200", desc: "запах иприта, антидоты, синильная кислота, амилнитрит, фосген, BZ, ДЛК, метанол", file: "vmp4.html", storageKey: "vmp_test_part4", totalQ: 50, baseIndex: 150 },
+        { id: 5, title: "Часть 5 · Технические яды, гипоксии", range: "вопросы 201–250", desc: "этиленгликоль, дихлорэтан, виды гипоксий, карбоген, средства защиты, этапы помощи", file: "vmp5.html", storageKey: "vmp_test_part5", totalQ: 50, baseIndex: 200 },
+        { id: 6, title: "Часть 6 · Организация медслужбы", range: "вопросы 251–300", desc: "МПП, Омедб, сортировка, эвакуация, мед имущество, санэпиднадзор", file: "vmp6.html", storageKey: "vmp_test_part6", totalQ: 50, baseIndex: 250 },
+        { id: 7, title: "Часть 7 · Ситуационные задачи", range: "вопросы 301–350", desc: "клинические случаи: зарин, иприт, синильная кислота, краш-синдром, ЧС", file: "vmp7.html", storageKey: "vmp_test_part7", totalQ: 50, baseIndex: 300 }
+    ];
+
+    // Функция для получения статистики по одному модулю (сколько отвечено, сколько правильно)
+    function getModuleStats(storageKey, totalQuestions) {
+        try {
+            const raw = localStorage.getItem(storageKey);
+            if (!raw) return { answeredCount: 0, correctCount: 0 };
+            const data = JSON.parse(raw);
+            if (data && data.answers && Array.isArray(data.answers)) {
+                const answers = data.answers;
+                let answered = 0;
+                let correct = 0;
+                for (let i = 0; i < answers.length && i < totalQuestions; i++) {
+                    const ans = answers[i];
+                    if (ans !== null && ans !== undefined) {
+                        answered++;
+                        if (ans.isCorrect === true) correct++;
+                    }
+                }
+                return { answeredCount: answered, correctCount: correct };
+            }
+            return { answeredCount: 0, correctCount: 0 };
+        } catch(e) {
+            return { answeredCount: 0, correctCount: 0 };
+        }
+    }
+
+    // Обновление глобальной статистики (сумма по всем модулям)
+    function updateGlobalStats() {
+        let totalCorrectAll = 0;
+        let totalAnsweredAll = 0;
+        for (let mod of MODULES) {
+            const stats = getModuleStats(mod.storageKey, mod.totalQ);
+            totalCorrectAll += stats.correctCount;
+            totalAnsweredAll += stats.answeredCount;
+        }
+        document.getElementById("totalCorrectSum").innerText = totalCorrectAll;
+        document.getElementById("totalAnsweredSum").innerText = totalAnsweredAll + " / 350";
+    }
+
+    // Рендер всех карточек модулей
+    function renderModules() {
+        const grid = document.getElementById("moduleGrid");
+        grid.innerHTML = "";
+        for (let mod of MODULES) {
+            const stats = getModuleStats(mod.storageKey, mod.totalQ);
+            const answered = stats.answeredCount;
+            const correct = stats.correctCount;
+            const percent = (answered / mod.totalQ) * 100;
+            const fillPercent = answered > 0 ? (answered / mod.totalQ) * 100 : 0;
+
+            // создаем карточку
+            const card = document.createElement("div");
+            card.className = "module-card";
+
+            card.innerHTML = `
+                <div class="card-header">
+                    <h2>${mod.title} <span class="range">${mod.range}</span></h2>
+                </div>
+                <div class="card-body">
+                    <div class="desc">📖 ${mod.desc}</div>
+                    <div class="progress-info">
+                        <span>📊 Отвечено: ${answered} / ${mod.totalQ}</span>
+                        <span class="score-text">✅ Верно: ${correct}</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-fill" style="width: ${fillPercent}%;"></div>
+                    </div>
+                    <button class="btn-start" data-mod-id="${mod.id}" data-file="${mod.file}">🚀 Перейти к тесту →</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+
+        // добавить обработчики на кнопки
+        document.querySelectorAll(".btn-start").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const file = btn.getAttribute("data-file");
+                if (file) {
+                    window.location.href = file;
+                } else {
+                    alert("Файл теста не найден");
+                }
+            });
+        });
+    }
+
+    // полный сброс ВСЕХ 7 частей (удаление ключей localStorage)
+    function fullGlobalReset() {
+        if (confirm("⚠️ ВНИМАНИЕ! Это действие полностью сотрет ВСЕ ваши ответы во всех 7 частях теста (вопросы 1–350). Прогресс будет потерян безвозвратно. Продолжить?")) {
+            for (let mod of MODULES) {
+                localStorage.removeItem(mod.storageKey);
+            }
+            // также есть старый ключ vmp_test_part1_fixed, part2 и тд — все удаляем
+            // дополнительно на случай вариантов: 
+            localStorage.removeItem("vmp_test_part1_fixed");
+            localStorage.removeItem("vmp_test_part2");
+            localStorage.removeItem("vmp_test_part3");
+            localStorage.removeItem("vmp_test_part4");
+            localStorage.removeItem("vmp_test_part5");
+            localStorage.removeItem("vmp_test_part6");
+            localStorage.removeItem("vmp_test_part7");
+            // Обновим отображение
+            renderModules();
+            updateGlobalStats();
+            alert("✅ Все тесты сброшены. Теперь можно проходить заново.");
+        }
+    }
+
+    // Инициализация главной страницы + кнопка глобального сброса
+    function init() {
+        renderModules();
+        updateGlobalStats();
+        const masterResetBtn = document.getElementById("globalMasterReset");
+        if (masterResetBtn) {
+            masterResetBtn.addEventListener("click", fullGlobalReset);
+        }
+        // также обновлять статистику при повторном появлении страницы (при возврате из тестов)
+        window.addEventListener("pageshow", () => {
+            renderModules();
+            updateGlobalStats();
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>

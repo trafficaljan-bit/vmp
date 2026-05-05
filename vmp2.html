@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тест ВМП — Часть 2 (вопросы 51–100) | Военно-медицинская подготовка</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #eef2f7;
+            min-height: 100vh;
+            padding: 24px 20px;
+        }
+
+        .test-layout {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .nav-panel {
+            flex: 0 0 300px;
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            padding: 20px 16px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-title {
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2eaf1;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 18px 0 20px;
+        }
+
+        .nav-quad {
+            background: #f1f5f9;
+            border-radius: 14px;
+            text-align: center;
+            padding: 10px 0;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid #cfdfed;
+            color: #1f4e6e;
+        }
+
+        .nav-quad:hover {
+            background: #d9e6f5;
+            transform: scale(0.97);
+        }
+
+        .nav-quad.answered-correct {
+            background: #2c8740;
+            border-color: #1c5a2c;
+            color: white;
+        }
+
+        .nav-quad.answered-wrong {
+            background: #c7362b;
+            border-color: #9b2b21;
+            color: white;
+        }
+
+        .nav-quad.current {
+            background: #ffb74d;
+            color: #2c2c2c;
+            border: 2px solid #e67e22;
+            font-weight: 800;
+            transform: scale(1.02);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .nav-quad.unanswered {
+            background: #f1f5f9;
+            color: #2c5a7a;
+        }
+
+        .score-summary {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e0e8f0;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .quiz-main {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .test-container {
+            background: #ffffff;
+            border-radius: 44px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .test-header {
+            background: #0b2f44;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        .test-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-info {
+            display: flex;
+            justify-content: space-between;
+            background: #fef9e6;
+            padding: 12px 28px;
+            border-bottom: 1px solid #e2e9f0;
+            font-weight: 600;
+        }
+
+        .card {
+            padding: 28px 32px 32px;
+        }
+
+        .question-text {
+            font-size: 1.55rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #0a2f3f;
+            margin-bottom: 32px;
+            background: #f8fbfe;
+            padding: 20px 24px;
+            border-radius: 32px;
+            box-shadow: inset 0 1px 2px #0001, 0 2px 5px #fff5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .option {
+            background: #ffffff;
+            border: 2px solid #cfdfed;
+            border-radius: 100px;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover:not(.disabled-opt) {
+            background: #eef5fc;
+            border-color: #7fa1c1;
+        }
+
+        .option-letter {
+            font-weight: 800;
+            font-size: 1.3rem;
+            background: #e2ecf5;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            color: #144d6b;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1d415a;
+        }
+
+        .option.correct-highlight {
+            background: #c8f0d1;
+            border-color: #2c8740;
+            cursor: default;
+        }
+        .option.correct-highlight .option-letter {
+            background: #2c8740;
+            color: white;
+        }
+
+        .option.wrong-highlight {
+            background: #ffe0db;
+            border-color: #c7362b;
+            cursor: default;
+            text-decoration: line-through;
+        }
+        .option.wrong-highlight .option-letter {
+            background: #c7362b;
+            color: white;
+        }
+
+        .disabled-opt {
+            cursor: default;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        .feedback {
+            margin: 12px 0 20px;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            background: #f0f4fa;
+            border-left: 8px solid #ffb74d;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .next-btn, .reset-test-btn, .show-result-btn {
+            background: #1f6392;
+            border: none;
+            color: white;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            text-align: center;
+            min-width: 130px;
+        }
+
+        .show-result-btn {
+            background: #2c7a47;
+        }
+
+        .reset-test-btn {
+            background: #4a627a;
+        }
+
+        .next-btn:hover {
+            background: #0e4a6e;
+        }
+        .reset-test-btn:hover {
+            background: #2e4a6b;
+        }
+        .show-result-btn:hover {
+            background: #1e5f3a;
+        }
+
+        .next-btn:disabled {
+            background: #bacddc;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #eef3fc;
+            border-radius: 32px;
+            text-align: center;
+            padding: 32px 24px;
+        }
+
+        .result-status {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 16px 0;
+        }
+
+        .restart-btn {
+            background: #2c7a47;
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 18px;
+            color: #5f7f9a;
+            border-top: 1px solid #e2e9f0;
+        }
+
+        .save-badge {
+            background: #e8f0fe;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            color: #1f6392;
+        }
+
+        @media (max-width: 780px) {
+            .test-layout {
+                flex-direction: column;
+            }
+            .nav-panel {
+                position: static;
+                width: 100%;
+                flex: auto;
+            }
+            .question-text {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="test-layout">
+    <div class="nav-panel" id="navPanel">
+        <div class="nav-title">
+            <span>📋 Навигация • Часть 2</span>
+            <span class="save-badge" id="saveIndicator">💾 автосохранение</span>
+        </div>
+        <div id="questionGrid" class="question-grid"></div>
+        <div class="score-summary" id="navScore">
+            ✅ Правильно: 0 / 50
+        </div>
+        <button id="globalResetBtn" style="margin-top: 16px; width:100%; background:#dce5ef; border:none; border-radius:40px; padding:10px; font-weight:600; cursor:pointer;">🔄 Сбросить всё</button>
+    </div>
+
+    <div class="quiz-main">
+        <div class="test-container">
+            <div class="test-header">
+                <h1>🩺 ВМП (2021) — Часть 2</h1>
+                <p>Вопросы 51–100: организация медслужбы, этапы эвакуации, медицинское имущество</p>
+            </div>
+            <div class="progress-bar-info">
+                <span id="counterLabel">Вопрос 51 / 100</span>
+                <span id="rightWrongBadge">📌 Выберите вариант</span>
+            </div>
+            <div class="card" id="quizCard"></div>
+            <footer>Кликните на вариант → ответ фиксируется. Чтобы увидеть результат, ответьте на все 50 вопросов и нажмите «Показать результат».</footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========= ЧАСТЬ 2: Вопросы 51–100 (ПОЛНЫЙ СПИСОК 50 ВОПРОСОВ) =========
+    const QUESTIONS_PART2 = [
+        { text: "Основными направлениями в антидотной терапии поражения фосфорорганическими отравляющими веществами является:", options: ["назначение акцепторов водорода и серосодержащих препаратов", "назначение акцепторов водорода и холинолитиков", "назначение бронхолитиков и кардиотоников", "назначение холинолитиков и реактиваторов холинэстеразы", "назначение метгемоглобинообразователей и реактиваторов холинэстеразы"], correct: "D" },
+        { text: "Лакриматоры раздражают:", options: ["чувствительные окончания тройничного нерва", "двигательные волокна лицевого нерва", "волокна блуждающего нерва", "волокна глазодвигательного нерва", "волокна языко-глоточного нерва"], correct: "А" },
+        { text: "Табельным антидотом при поражении люизитом является:", options: ["унитиол", "афин", "дипироксим", "изонитразин", "антициан"], correct: "А" },
+        { text: "Регенеративный патрон изолирующего противогаза предназначен для:", options: ["выработки кислорода", "очистки воздуха только от отравляющих веществ", "поглощения углекислого газа", "очистки воздуха от угарного газа", "поглощения углекислого газа и выработки кислорода"], correct: "Е" },
+        { text: "Непрямое действие фосфорорганических веществ (нейротоксикантов) заключается в:", options: ["антихолинэстеразном воздействии", "холиномиметическом воздействии", "смешанном воздействии", "перевозбуждении холинацетилазы", "воздействии на SH группы белков и ферментов"], correct: "А" },
+        { text: "Для определения фосфорорганических веществ (нейротоксикантов) в воздухе используется:", options: ["индикаторная трубка с тремя зелеными кольцами", "индикаторная трубка с одним желтым кольцом", "индикаторная трубка с двумя желтыми кольцами", "индикаторная трубка с тремя желтыми кольцами", "индикаторная трубка с одним красным кольцом и точкой"], correct: "Д" },
+        { text: "При легкой степени поражения люизитом наблюдается:", options: ["явление коньюнктивита", "спазм аккомодации", "развитие стойкого блефороспазма", "мелкоточечные кровоизлияния в склере", "явление кератита"], correct: "А" },
+        { text: "При пероральном отравлении дихлорэтаном начальная стадия протекает в виде:", options: ["легочной недостаточности", "печеночной недостаточности", "почечной недостаточности", "геморрагического синдрома", "наркотической комы"], correct: "В" },
+        { text: "При взаимодействии иона CN с глюкозой образуются:", options: ["роданиды", "циангидрины", "цианиды", "циангликозиды", "оксинитраты"], correct: "В" },
+        { text: "Химическую разведку непосредственно проводит:", options: ["медицинская служба", "химическая служба", "продовольственная служба", "служба оповещения и связи", "руководитель объекта"], correct: "В" },
+        { text: "Для определения фосгена, дифосгена используется:", options: ["индикаторная трубка с тремя зелеными кольцами", "индикаторная трубка с одним желтым кольцом", "индикаторная трубка с двумя желтыми кольцами", "индикаторная трубка с тремя желтыми кольцами", "индикаторная трубка с одним красным кольцом и точкой"], correct: "А" },
+        { text: "Для возбуждения дыхательного центра при лечении серой гипоксии используют:", options: ["противодымную смесь", "фицилин", "кислород", "углекислый газ", "азот"], correct: "D" },
+        { text: "Прямое действие фосфорорганических отравляющих веществ заключается в:", options: ["антихолинэстеразном воздействии", "холиномиметическом воздействии", "смешанном воздействии", "перевозбуждении холинацетилазы", "воздействии на SH группы белков и ферментов"], correct: "В" },
+        { text: "К отравляющим веществам смешанного действия относится:", options: ["хлорацетофенон (CN)", "адамсит (DМ)", "хлорбензилиденмалонодинитрил (CS)", "дибензоксазепин (CR)", "сальбутамол"], correct: "С" },
+        { text: "Для купирования мидриаза при поражении би-зет BZ применяется:", options: ["армин", "анаприлин", "атропин", "эфедрин", "фенозепам"], correct: "А" },
+        { text: "При взаимодействии иона CN с 3-х валентным железом цитохромоксидазы:", options: ["теряется способность переносить электроны на кислород", "потенцирует способность переносить электроны на кислород", "развивается гемическая гипоксия", "развивается гемолитическая гипоксия", "развивается гипоксическая гипоксия"], correct: "А" },
+        { text: "Характерным симптомом легкой степени отравления этиленгликолем является:", options: ["опьянение, общие симптомы интоксикации", "симптомы токсической нефропатии", "острая почечная недостаточность, печеночная недостаточность", "мозговая интоксикация (мозговая кома)", "острая сердечно-сосудистая недостаточность"], correct: "А" },
+        { text: "Укажите пути проникновения BZ (би-зет):", options: ["через легкие и кожные покровы", "через кожные покровы и ЖКТ", "через слизистую глаз и легкие", "через раневую или ожоговую поверхность", "через легкие и через ЖКТ"], correct: "В" },
+        { text: "Нарушение тканевых процессов в организме вызывает действие:", options: ["синильная кислота", "арсин", "угарный газ", "сероводород", "изопропилнитрит"], correct: "А" },
+        { text: "По клинической классификации сильнодействующих ядовитых веществ, оксид углерода относится к группе веществ:", options: ["удушающего с выраженным прижигающим действием", "удушающего со слабым прижигающим действием", "удушающего и общеядовитого с выраженным прижигающим действием", "удушающего и общеядовитого со слабым прижигающим действием", "преимущественно общеядовитого действия"], correct: "Е" },
+        { text: "По клинической классификации сильнодействующих ядовитых веществ дихлорэтан относится к:", options: ["метаболическим ядам с алкилирующим действием", "извращающим обмен веществ", "веществам удушающего и нейротропного действия", "веществам действующим на генерацию и проведение нервного импульса", "веществам психохимического действия"], correct: "А" },
+        { text: "Пораженному би-зет BZ, при выраженной тахикардии, применяют:", options: ["армин", "анаприлин", "атропин", "эфедрин", "фенозепам"], correct: "В" },
+        { text: "Хлорсодержащими веществами дегазируются:", options: ["фосген, дифосген", "синильная кислота, хлорциан", "зарин, зоман, табун", "иприт, люизит, Vx", "би-зет BZ, ДЛК"], correct: "D" },
+        { text: "Биомишенью для люизита является:", options: ["ацетилхолинэстераза", "геминовые ферменты дыхательной цепи", "дитиловые соединения пироватоксидазной системы", "АТФ синтетаза", "щелочная фосфотаза"], correct: "С" },
+        { text: "По времени поражающего действия, очаги химического поражения различают как:", options: ["стойкие, быстродействующие", "нестойкие, замедленного действия", "стойкие и нестойкие", "стойкие, замедленного действия", "быстродействующие, замедленного действия"], correct: "С" },
+        { text: "Средства защиты по применению делятся:", options: ["на фильтрующие и изолирующие", "на общевойсковые и специальные", "на индивидуальные и коллективные", "на средства защиты органов дыхания и кожи", "на индивидуальные и специальные"], correct: "С" },
+        { text: "Биохимический антагонизм антидотов это:", options: ["водорастворимость токсиканта", "образование водорастворимых малотоксичных комплексов", "вытеснение токсиканта из его связи с биомишенями с нормализацией биохимических процессов", "нормализация проведения импульсов", "препятствие превращению ксенобиотика в высокотоксичные метаболиты"], correct: "С" },
+        { text: "В результате воздействия хлорацетофенона (CN) возникает:", options: ["выраженный ларингоспазм", "парадоксальное дыхание", "временная слепота", "двойной защитный рефлекс", "птоз век"], correct: "D" },
+        { text: "Биохимический метод индикации ОВ это:", options: ["определение отравляющих веществ на ощупь", "определение отравляющих веществ органами восприятия", "определение отравляющих веществ по температуре кипения и замерзания", "определение отравляющих веществ по реакции с ферментами", "определение отравляющих веществ по реакции с химическими реактивами"], correct: "D" },
+        { text: "При кожном поражении люизитом характерно наличие:", options: ["выраженной гиперемии и отека", "невыраженной гиперемии и отека", "«жемчужного ожерелья»", "многокамерных пузырей", "струпа, не спаянного с подлежащими тканями"], correct: "А" },
+        { text: "Поражение кожи возникает преимущественно при облучении:", options: ["α, β - лучами", "γ и n0", "позитронами", "рентгеновскими лучами", "мезонами"], correct: "А" },
+        { text: "При однократном облучении в течение 10 суток, безопасной дозой облучения считается:", options: ["0,5 Гр", "1 Гр", "2 Гр", "3 Гр", "4 Гр"], correct: "А" },
+        { text: "Частичная специальная обработка проводится:", options: ["в госпиталях", "в больницах", "в очаге", "в токсико-терапевтическом госпитале", "на пунктах специальной обработки"], correct: "С" },
+        { text: "Веществами, образующимися в результате «летального синтеза» при поражении этиленгликолем, являются:", options: ["щавелевая кислота, гликолевый альдегид, гликолевая кислота", "формальдегид, гликолевая кислота, яблочная кислота", "муравьиная кислота, гликолевая кислота, акриловая кислота", "формальдегид, щавелевая кислота, пировиноградная кислота", "формальдегид, муравьиная кислота, ацетоуксусная кислота"], correct: "А" },
+        { text: "В основе токсического действия фосфорорганических веществ лежит механизм:", options: ["первичного повреждения нервного импульса", "первичного повреждения передачи нервного импульса", "органического повреждения структур ЦНС", "органического повреждения периферических отделов нервной системы", "органического повреждения структур центрального и периферического отделов"], correct: "В" },
+        { text: "Радиоактивность - это способность некоторых химических элементов распадаться и испускать:", options: ["инфракрасные лучи", "ультрафиолетовые лучи", "α, β и γ излучение", "позитроны", "рентгеновские лучи"], correct: "С" },
+        { text: "Отравляющие высокотоксичные вещества относятся к стойким если их температура кипения:", options: ["менее 100 градусов", "свыше 120 градусов", "свыше 140 градусов", "свыше 160 градусов", "свыше 180 градусов"], correct: "С" },
+        { text: "Основной путь поступления фосгена в организм:", options: ["перкутанный", "пероральный", "ингаляционный", "парентеральный", "через раневую поверхность"], correct: "С" },
+        { text: "Миофибриляция относится к:", options: ["мускариноподобному действию ФОВ", "никотиноподобному действию ФОВ", "центральному действию ФОВ", "курареподобному действию ФОВ", "смешанному действию ФОВ"], correct: "В" },
+        { text: "Хелатирующие агенты (комплексообразователи) это вещества:", options: ["химически нейтрализующие токсикант", "нормализующие проведение нервных импульсов", "препятствующие превращению ксенобиотика в высокотоксичные метаболиты", "образующие водорастворимые комплексы", "восстанавливающие биохимические процессы"], correct: "D" },
+        { text: "К корректорам тканевого метаболизма относится:", options: ["амитетравит", "рибоксин", "дигоксин", "прополис, экстракт элеутерококка", "метоклопрамид"], correct: "В" },
+        { text: "К экзогенным иммуномодуляторам относится:", options: ["вакцина БЦЖ", "интерлейкины", "интерфероны", "полипептиды", "высокомолекулярные соединения"], correct: "А" },
+        { text: "Профилактическими мероприятиями в очаге заражения радиоактивными веществами являются:", options: ["исключение потребления загрязненных пищевых продуктов", "проведение йодной профилактики населению", "эвакуация населения в безопасные районы", "ограничение потребления загрязненных пищевых продуктов", "проведение дозиметрического контроля населения, находящегося в очаге загрязнения"], correct: "Е" },
+        { text: "Укажите пути проникновения диэтиламид лизергиновой кислоты ДЛК:", options: ["через легкие и кожные покровы", "через кожные покровы и ЖКТ", "через слизистую глаз и легкие", "через раневую или ожоговую поверхность", "через легкие и ЖКТ"], correct: "Е" },
+        { text: "Химический антагонизм антидотов это:", options: ["водорастворимость токсиканта", "образование водорастворимых малотоксичных комплексов", "химическая нейтрализация токсиканта", "нормализация проведения нервных импульсов", "препятствует превращению ксенобиотика в высокотоксичные метаболиты"], correct: "С" },
+        { text: "При многократном облучении в течение 30 суток, безопасной дозой облучения считается:", options: ["0,5 Гр", "1 Гр", "2 Гр", "3 Гр", "4 Гр"], correct: "А" },
+        { text: "Перечислите поражающие факторы ядерного взрыва:", options: ["радиоактивное заражение, заражение ОВ, проникающая радиация", "ударная волна, световое излучение, радиоактивное заражение, заражение ОВ", "ударная волна, световое излучение, радиоактивное заражение, заражение ОВ, электромагнитный импульс", "электромагнитный импульс, световое излучение, проникающая радиация, ударная волна, радиоактивное заражение", "ударная волна, световое излучение, проникающая радиация, радиоактивное заражение"], correct: "D" },
+        { text: "Медицинская служба проводит химическую разведку:", options: ["непосредственно в очаге поражения", "на границе очага заражения", "в местах своего расположения", "на объектах народного хозяйства", "на путях эвакуации населения"], correct: "С" },
+        { text: "Укажите метаболит метанола вызывающий воспаление соска зрительного нерва:", options: ["муравьиная кислота", "формальдегид", "хлорэтанол", "щавелевая кислота", "хлоруксусная кислота"], correct: "В" },
+        { text: "Физиологический антагонизм антидотов это:", options: ["водорастворимость токсиканта", "образование водорастворимых малотоксичных комплексов", "вытеснение токсиканта из его связи с биомишенями с нормализацией биохимических процессов", "нормализация проведения нервных импульсов", "препятствие превращению ксенобиотика в высокотоксичные метаболиты"], correct: "D" }
+    ];
+
+    // Проверяем что ровно 50 вопросов
+    console.assert(QUESTIONS_PART2.length === 50, "В части 2 должно быть 50 вопросов");
+
+    const TOTAL = QUESTIONS_PART2.length;
+    let userAnswers = new Array(TOTAL).fill(null);
+    let currentIndex = 0;
+    let resultShown = false;
+
+    const STORAGE_KEY = 'vmp_test_part2';
+    
+    function saveProgress() {
+        const data = { answers: userAnswers, lastIndex: currentIndex, resultShown: resultShown };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    
+    function loadProgress() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        try {
+            const data = JSON.parse(raw);
+            if (data.answers && data.answers.length === TOTAL) {
+                userAnswers = data.answers;
+                resultShown = data.resultShown || false;
+                currentIndex = (data.lastIndex !== undefined && data.lastIndex < TOTAL) ? data.lastIndex : 0;
+                return true;
+            }
+        } catch(e) {}
+        return false;
+    }
+
+    function isAllQuestionsAnswered() {
+        for (let i = 0; i < TOTAL; i++) {
+            if (userAnswers[i] === null) return false;
+        }
+        return true;
+    }
+
+    function computeScore() {
+        let correct = 0;
+        for (let i = 0; i < TOTAL; i++) {
+            if (userAnswers[i] && userAnswers[i].isCorrect === true) correct++;
+        }
+        return correct;
+    }
+
+    function updateNavAndStats() {
+        const score = computeScore();
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        document.getElementById("navScore").innerHTML = `✅ Правильно: ${score} / ${TOTAL}<br><span style="font-size:0.8rem;">📝 Отвечено: ${answeredCount}/${TOTAL}</span>`;
+        
+        const squares = document.querySelectorAll(".nav-quad");
+        for (let i = 0; i < TOTAL; i++) {
+            if (squares[i]) {
+                squares[i].classList.remove("answered-correct", "answered-wrong", "current", "unanswered");
+                if (userAnswers[i] !== null) {
+                    if (userAnswers[i].isCorrect) squares[i].classList.add("answered-correct");
+                    else squares[i].classList.add("answered-wrong");
+                } else {
+                    squares[i].classList.add("unanswered");
+                }
+                if (i === currentIndex && !resultShown && currentIndex < TOTAL) {
+                    squares[i].classList.add("current");
+                }
+            }
+        }
+        
+        if (!resultShown && currentIndex < TOTAL) {
+            document.getElementById("counterLabel").innerHTML = `Вопрос ${currentIndex+51} / ${TOTAL+50}`;
+            const ans = userAnswers[currentIndex];
+            document.getElementById("rightWrongBadge").innerHTML = ans ? (ans.isCorrect ? "✅ Отвечено верно" : "❌ Отвечено неверно") : "📌 Выберите вариант";
+        } else if (resultShown) {
+            document.getElementById("counterLabel").innerHTML = `Тест завершён`;
+        }
+        saveProgress();
+    }
+
+    function showResult() {
+        if (!isAllQuestionsAnswered()) {
+            alert(`Вы ответили только на ${userAnswers.filter(a => a !== null).length} из ${TOTAL} вопросов. Ответьте на все вопросы, чтобы увидеть результат.`);
+            return;
+        }
+        
+        resultShown = true;
+        const totalCorrect = computeScore();
+        const passed = totalCorrect > 30;
+        const statusText = passed ? "✅ ПОЗДРАВЛЯЕМ! ВЫ ПРОШЛИ ТЕСТ ✅" : "❌ К сожалению, ВЫ НЕ ПРОШЛИ (правильных ответов ≤ 30) ❌";
+        const message = passed ? "Вы набрали более 30 правильных ответов. Отличный результат!" : "Необходимо набрать более 30 баллов. Повторите материал.";
+        
+        document.getElementById("quizCard").innerHTML = `
+            <div class="result-box">
+                <div class="result-status" style="color: ${passed ? '#2b7a3e' : '#b13b2d'}">${statusText}</div>
+                <div style="font-size: 1.9rem; font-weight:800; margin:10px 0">${totalCorrect} / ${TOTAL}</div>
+                <p style="margin: 16px 0">${message}</p>
+                <button class="restart-btn" id="finalRestartBtn">🔄 Пройти тест заново</button>
+            </div>
+        `;
+        const restartFinal = document.getElementById('finalRestartBtn');
+        if (restartFinal) restartFinal.addEventListener('click', () => fullReset());
+        updateNavAndStats();
+        saveProgress();
+    }
+
+    function renderCurrentQuestion() {
+        if (resultShown) return;
+        if (currentIndex >= TOTAL) currentIndex = TOTAL - 1;
+        
+        const q = QUESTIONS_PART2[currentIndex];
+        const answered = userAnswers[currentIndex];
+        const isLocked = answered !== null;
+        const letters = ['А', 'В', 'С', 'D', 'Е'];
+
+        let optionsHtml = '';
+        q.options.forEach((optText, idx) => {
+            const letter = letters[idx];
+            let extraClass = '';
+            if (isLocked) {
+                if (answered.selectedLetter === letter && answered.isCorrect) extraClass = 'correct-highlight';
+                else if (answered.selectedLetter === letter && !answered.isCorrect) extraClass = 'wrong-highlight';
+                else if (!answered.isCorrect && letter === q.correct) extraClass = 'correct-highlight';
+                else extraClass = 'disabled-opt';
+            }
+            optionsHtml += `
+                <div class="option ${extraClass}" data-letter="${letter}">
+                    <div class="option-letter">${letter}</div>
+                    <div class="option-text">${escapeHtml(optText)}</div>
+                </div>
+            `;
+        });
+
+        let feedbackHtml = '';
+        if (isLocked) {
+            feedbackHtml = answered.isCorrect 
+                ? `<div class="feedback" style="background:#e0f5e6; border-left-color:#2c8740;">✅ <strong>Верно!</strong> Правильный ответ — ${q.correct}.</div>`
+                : `<div class="feedback" style="background:#ffe2db; border-left-color:#c7362b;">❌ <strong>Неверно.</strong> Правильный вариант: ${q.correct}. Запомните!</div>`;
+        } else {
+            feedbackHtml = `<div class="feedback" style="background:#f0f4fa;">🔍 Выберите один из вариантов ответа.</div>`;
+        }
+
+        const nextDisabled = (!isLocked) ? 'disabled' : '';
+        const allAnswered = isAllQuestionsAnswered();
+        const showResultBtnHtml = allAnswered && !resultShown ? `<button class="show-result-btn" id="showResultBtn">📊 Показать результат</button>` : '';
+
+        const innerHtml = `
+            <div class="question-text">${escapeHtml(q.text)}</div>
+            <div class="options-list" id="optionsContainer">
+                ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+            <div class="action-buttons">
+                <button class="next-btn" id="nextBtn" ${nextDisabled}>➡ Далее</button>
+                <button class="reset-test-btn" id="internalResetBtn">🔄 Сброс</button>
+                ${showResultBtnHtml}
+            </div>
+        `;
+        document.getElementById("quizCard").innerHTML = innerHtml;
+
+        if (!isLocked) {
+            const optionDivs = document.querySelectorAll('.option');
+            optionDivs.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    if (resultShown) return;
+                    if (userAnswers[currentIndex] !== null) return;
+                    const clickedLetter = opt.getAttribute('data-letter');
+                    const isCorrect = (clickedLetter === q.correct);
+                    userAnswers[currentIndex] = { selectedLetter: clickedLetter, isCorrect: isCorrect };
+                    updateNavAndStats();
+                    renderCurrentQuestion();
+                });
+            });
+        }
+
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (userAnswers[currentIndex] === null) return;
+                if (currentIndex + 1 < TOTAL) {
+                    currentIndex++;
+                    renderCurrentQuestion();
+                    updateNavAndStats();
+                }
+            });
+        }
+
+        const showResultBtn = document.getElementById('showResultBtn');
+        if (showResultBtn) showResultBtn.addEventListener('click', () => showResult());
+
+        const resetLocal = document.getElementById('internalResetBtn');
+        if (resetLocal) resetLocal.addEventListener('click', () => fullReset());
+        updateNavAndStats();
+    }
+
+    function fullReset() {
+        userAnswers = new Array(TOTAL).fill(null);
+        currentIndex = 0;
+        resultShown = false;
+        renderCurrentQuestion();
+        buildNavGrid();
+        saveProgress();
+    }
+
+    function buildNavGrid() {
+        const grid = document.getElementById("questionGrid");
+        grid.innerHTML = '';
+        for (let i = 0; i < TOTAL; i++) {
+            const square = document.createElement('div');
+            square.classList.add('nav-quad', 'unanswered');
+            square.textContent = (i+51).toString();
+            square.addEventListener('click', () => {
+                if (resultShown) return;
+                if (i !== currentIndex && i >= 0 && i < TOTAL) {
+                    currentIndex = i;
+                    renderCurrentQuestion();
+                    updateNavAndStats();
+                }
+            });
+            grid.appendChild(square);
+        }
+        updateNavAndStats();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    window.addEventListener('load', () => {
+        const loaded = loadProgress();
+        buildNavGrid();
+        if (!loaded || (userAnswers.every(v => v === null) && !resultShown)) {
+            fullReset();
+        } else {
+            if (resultShown) {
+                const totalCorrect = computeScore();
+                const passed = totalCorrect > 30;
+                const statusText = passed ? "✅ ПОЗДРАВЛЯЕМ! ВЫ ПРОШЛИ ТЕСТ ✅" : "❌ К сожалению, ВЫ НЕ ПРОШЛИ ❌";
+                document.getElementById("quizCard").innerHTML = `
+                    <div class="result-box">
+                        <div class="result-status" style="color: ${passed ? '#2b7a3e' : '#b13b2d'}">${statusText}</div>
+                        <div style="font-size: 1.9rem; font-weight:800; margin:10px 0">${totalCorrect} / ${TOTAL}</div>
+                        <button class="restart-btn" id="finalRestartBtn">🔄 Пройти тест заново</button>
+                    </div>
+                `;
+                const restartFinal = document.getElementById('finalRestartBtn');
+                if (restartFinal) restartFinal.addEventListener('click', () => fullReset());
+                updateNavAndStats();
+            } else {
+                renderCurrentQuestion();
+                updateNavAndStats();
+            }
+        }
+    });
+    document.getElementById("globalResetBtn").addEventListener('click', () => fullReset());
+</script>
+</body>
+</html>

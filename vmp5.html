@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Тест ВМП — Часть 5 (вопросы 201–250) | 50 вопросов</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #eef2f7;
+            min-height: 100vh;
+            padding: 24px 20px;
+        }
+
+        .test-layout {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .nav-panel {
+            flex: 0 0 300px;
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            padding: 20px 16px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-title {
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2eaf1;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 18px 0 20px;
+        }
+
+        .nav-quad {
+            background: #f1f5f9;
+            border-radius: 14px;
+            text-align: center;
+            padding: 10px 0;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid #cfdfed;
+            color: #1f4e6e;
+        }
+
+        .nav-quad:hover {
+            background: #d9e6f5;
+            transform: scale(0.97);
+        }
+
+        .nav-quad.answered-correct {
+            background: #2c8740;
+            border-color: #1c5a2c;
+            color: white;
+        }
+
+        .nav-quad.answered-wrong {
+            background: #c7362b;
+            border-color: #9b2b21;
+            color: white;
+        }
+
+        .nav-quad.current {
+            background: #ffb74d;
+            color: #2c2c2c;
+            border: 2px solid #e67e22;
+            font-weight: 800;
+            transform: scale(1.02);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .nav-quad.unanswered {
+            background: #f1f5f9;
+            color: #2c5a7a;
+        }
+
+        .score-summary {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e0e8f0;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .quiz-main {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .test-container {
+            background: #ffffff;
+            border-radius: 44px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .test-header {
+            background: #0b2f44;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        .test-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-info {
+            display: flex;
+            justify-content: space-between;
+            background: #fef9e6;
+            padding: 12px 28px;
+            border-bottom: 1px solid #e2e9f0;
+            font-weight: 600;
+        }
+
+        .card {
+            padding: 28px 32px 32px;
+        }
+
+        .question-text {
+            font-size: 1.55rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #0a2f3f;
+            margin-bottom: 32px;
+            background: #f8fbfe;
+            padding: 20px 24px;
+            border-radius: 32px;
+            box-shadow: inset 0 1px 2px #0001, 0 2px 5px #fff5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .option {
+            background: #ffffff;
+            border: 2px solid #cfdfed;
+            border-radius: 100px;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover:not(.disabled-opt) {
+            background: #eef5fc;
+            border-color: #7fa1c1;
+        }
+
+        .option-letter {
+            font-weight: 800;
+            font-size: 1.3rem;
+            background: #e2ecf5;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            color: #144d6b;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1d415a;
+        }
+
+        .option.correct-highlight {
+            background: #c8f0d1;
+            border-color: #2c8740;
+            cursor: default;
+        }
+        .option.correct-highlight .option-letter {
+            background: #2c8740;
+            color: white;
+        }
+
+        .option.wrong-highlight {
+            background: #ffe0db;
+            border-color: #c7362b;
+            cursor: default;
+            text-decoration: line-through;
+        }
+        .option.wrong-highlight .option-letter {
+            background: #c7362b;
+            color: white;
+        }
+
+        .disabled-opt {
+            cursor: default;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        .feedback {
+            margin: 12px 0 20px;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            background: #f0f4fa;
+            border-left: 8px solid #ffb74d;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .next-btn, .reset-test-btn, .show-result-btn {
+            background: #1f6392;
+            border: none;
+            color: white;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            text-align: center;
+            min-width: 130px;
+        }
+
+        .show-result-btn {
+            background: #2c7a47;
+        }
+
+        .reset-test-btn {
+            background: #4a627a;
+        }
+
+        .next-btn:hover {
+            background: #0e4a6e;
+        }
+        .reset-test-btn:hover {
+            background: #2e4a6b;
+        }
+        .show-result-btn:hover {
+            background: #1e5f3a;
+        }
+
+        .next-btn:disabled {
+            background: #bacddc;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            background: #eef3fc;
+            border-radius: 32px;
+            text-align: center;
+            padding: 32px 24px;
+        }
+
+        .result-status {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 16px 0;
+        }
+
+        .restart-btn {
+            background: #2c7a47;
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 18px;
+            color: #5f7f9a;
+            border-top: 1px solid #e2e9f0;
+        }
+
+        .save-badge {
+            background: #e8f0fe;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            color: #1f6392;
+        }
+
+        @media (max-width: 780px) {
+            .test-layout {
+                flex-direction: column;
+            }
+            .nav-panel {
+                position: static;
+                width: 100%;
+                flex: auto;
+            }
+            .question-text {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="test-layout">
+    <div class="nav-panel" id="navPanel">
+        <div class="nav-title">
+            <span>📋 Навигация • Часть 5</span>
+            <span class="save-badge">💾 автосохранение</span>
+        </div>
+        <div id="questionGrid" class="question-grid"></div>
+        <div class="score-summary" id="navScore">
+            ✅ Правильно: 0 / 50
+        </div>
+        <button id="globalResetBtn" style="margin-top: 16px; width:100%; background:#dce5ef; border:none; border-radius:40px; padding:10px; font-weight:600; cursor:pointer;">🔄 Сбросить всё</button>
+    </div>
+
+    <div class="quiz-main">
+        <div class="test-container">
+            <div class="test-header">
+                <h1>🩺 ВМП (2021) — Часть 5</h1>
+                <p>Вопросы 201–250: технические яды, виды гипоксии, средства защиты, этапы медпомощи, гражданская защита</p>
+            </div>
+            <div class="progress-bar-info">
+                <span id="counterLabel">Вопрос 201 / 250</span>
+                <span id="rightWrongBadge">📌 Выберите вариант</span>
+            </div>
+            <div class="card" id="quizCard"></div>
+            <footer>Кликните на вариант → ответ фиксируется. Чтобы увидеть результат, ответьте на все 50 вопросов и нажмите «Показать результат».</footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========= ЧАСТЬ 5: Вопросы 201–250 (50 вопросов) =========
+    const QUESTIONS_PART5 = [
+        { text: "При отравлении метиловым спиртом применяют как антидот:", options: ["этиловый спирт", "ацизол", "ацетилцистеин", "глюкоза", "хромосмон"], correct: "А" },
+        { text: "При отравлении этиленгликолем применяют в качестве антидота:", options: ["этиловый спирт", "ацизол", "ацетилцистеин", "глюкоза", "хромосмон"], correct: "А" },
+        { text: "Какой токсичный метаболит этиленгликоля приводит к острой почечной недостаточности:", options: ["гликолевая кислота", "муравьиная кислота", "формальдегид", "хлоруксусная кислота", "щавелевая кислота"], correct: "Е" },
+        { text: "Отравление каким техническим ядом приводит к развитию острой печеночной недостаточности:", options: ["метиловый спирт", "этиловый спирт", "этиленгликоль", "дихлорэтан", "трихлорэтилен"], correct: "D" },
+        { text: "Средняя смертельная доза метилового спирта составляет:", options: ["50 мл", "70 мл", "100 мл", "150 мл", "200 мл"], correct: "С" },
+        { text: "При лечении отравлений применяют препараты магния при отравлении:", options: ["дихлорэтан", "метиловый спирт", "этиленгликоль", "трихлорэтилен", "тетраэтилсвинец"], correct: "Е" },
+        { text: "Чему равна средняя смертельная доза при отравлении дихлорэтаном:", options: ["10-20 мл", "20-30 мл", "30-40 мл", "50-60 мл", "60-80 мл"], correct: "В" },
+        { text: "Какая причина развития гипоксической гипоксии:", options: ["обтурация дыхательных путей", "анемия", "отравление синильной кислотой", "отравление V-газами", "образование метгемоглобина"], correct: "А" },
+        { text: "Какая из форм гипоксии развивается в первую очередь при поражении фосгеном:", options: ["гемическая", "гипоксическая", "тканевая", "циркуляторная", "смешанная"], correct: "В" },
+        { text: "Какая причина развития циркуляторной гипоксии:", options: ["заболевание сердечно-сосудистой системы", "анемия", "отравление фосгеном", "отравление синильной кислотой", "образование метгемоглобина"], correct: "А" },
+        { text: "При каком состоянии необходимо проведение СО₂ терапии:", options: ["при синей гипоксии", "при гипероксии", "при серой гипоксии", "при гиперкапнии", "при гипертонии"], correct: "С" },
+        { text: "Какая концентрация СО₂ при проведении карбогенотерапии:", options: ["1-3%", "3-5%", "5-7%", "7-9%", "9-11%"], correct: "С" },
+        { text: "На каком этапе оказания медицинской помощи используют мешок «Амбу»:", options: ["МПБ", "МПП", "очаг поражения", "Омедб", "этап специализированной помощи"], correct: "В" },
+        { text: "На каком этапе оказания медицинской помощи используют аппараты для гипербарической оксигенации:", options: ["очаг поражения", "МПБ", "МПП", "Омедб", "этап специализированной помощи"], correct: "Е" },
+        { text: "К коллективным средствам защиты относят:", options: ["фильтрующий противогаз", "ОЗК", "ОКЗК", "противорадиационное укрытие", "гопкалитовый патрон"], correct: "D" },
+        { text: "К индивидуальным средствам защиты относятся:", options: ["убежища", "изолирующий противогаз", "ПРУ", "окопы", "блиндажи"], correct: "В" },
+        { text: "Противорадиационное укрытие защищает полностью от:", options: ["бактериальных средств", "отравляющих веществ", "проникающей радиации", "ударной волны", "электромагнитного импульса"], correct: "С" },
+        { text: "От отравления угарным газом используют:", options: ["респиратор", "гопкалитовый патрон", "ватно-марлевую маску", "ОЗК", "ОКЗК"], correct: "В" },
+        { text: "Где образуется кислород в изолирующем противогазе:", options: ["дыхательном мешке", "фильтрующей коробке", "гопкалитовом патроне", "регенеративном патроне", "гофрированной трубке"], correct: "D" },
+        { text: "На какое время хватит запасов кислорода в изолирующих противогазах-пневматогенах в покое:", options: ["30 минут", "1-2 часа", "3 часа", "5 часов", "7 часов"], correct: "С" },
+        { text: "Определите основные принципы современной системы лечебно-эвакуационных мероприятий:", options: ["Расчёт санпотерь", "Укомплектованность личным составом", "Укомплектованность техникой", "Последовательность в оказании помощи", "Преемственность в оказании помощи"], correct: "D" },
+        { text: "Назовите количество типовых видов медицинской помощи:", options: ["Три", "Четыре", "Пять", "Шесть", "Восемь"], correct: "С" },
+        { text: "Какой вид медицинской помощи оказывается раненому на поле боя:", options: ["Специализированная", "Квалифицированная", "Первая медицинская", "Первая врачебная", "Медицинская реабилитация"], correct: "С" },
+        { text: "Какой вид медицинской помощи оказывается в медицинском пункте батальона:", options: ["Медицинская реабилитация", "Доврачебная помощь", "Первая врачебная помощь", "Специализированная", "Квалифицированная"], correct: "В" },
+        { text: "Какой вид медицинской помощи оказывается в медицинском пункте полка:", options: ["Первая медицинская", "Специализированная", "Медицинская реабилитация", "Первая врачебная помощь", "Доврачебная"], correct: "D" },
+        { text: "Какой вид медицинской помощи оказывается в Омедб дивизии:", options: ["Первая медицинская", "Доврачебная", "Медицинская реабилитация", "Хирургическая помощь", "Квалифицированная медицинская помощь"], correct: "Е" },
+        { text: "Какие оптимальные сроки для оказания первой медицинской помощи:", options: ["Немедленно, первые 30 минут", "1-1,5 часа", "8-12 часов", "4-5 часов", "Более 24 часов"], correct: "А" },
+        { text: "Какие оптимальные сроки для оказания доврачебной помощи:", options: ["Первые 30 минут", "1-2 часа", "4-5 часов", "8-12 часов", "24 часа и более"], correct: "В" },
+        { text: "Какие оптимальные сроки для оказания первой врачебной помощи:", options: ["Первые минуты", "1-1,5 часа", "4-6 часов", "8-12 часов", "24 часа"], correct: "В" },
+        { text: "Какие оптимальные сроки для оказания квалифицированной помощи:", options: ["Первые минуты", "1-1,5 часа", "4-5 часов", "8-12 часов", "24 часа"], correct: "D" },
+        { text: "Какие оптимальные сроки для оказания специализированной помощи:", options: ["Первые минуты", "1-1,5 часа", "4-5 часов", "8-12 часов", "24 часа"], correct: "Е" },
+        { text: "Какие потери личного состава относятся к безвозвратным:", options: ["Инфекционные больные", "Утратившие боеспособность более чем на 1 месяц", "Пораженные токсинами", "Утратившие боеспособность более чем на 1 год", "Попавшие в плен"], correct: "Е" },
+        { text: "Какие потери относятся к санитарным потерям:", options: ["Потери в межбоевой период", "Утратившие боеспособность не менее чем на 1 сутки", "Утратившие боеспособность более чем на 3 суток", "Утратившие боеспособность не менее чем на 5 суток", "Убитые и пленные"], correct: "D" },
+        { text: "Основными задачами в области гражданской защиты являются:", options: ["предоставление убежищ и средств защиты, эвакуация", "обеззараживание пищевых продуктов", "обеззараживание улиц", "строительство убежищ", "строительство учреждений МЧС"], correct: "А" },
+        { text: "Главной функцией Гражданской защиты общеобразовательного учреждения является:", options: ["эвакуация населения", "защита населения в зоне ЧС", "оказание медпомощи", "обучение способам защиты учащихся в ЧС", "оказание медпомощи"], correct: "D" },
+        { text: "В случае возникновения ЧС в учебном учреждении преподаватель в первую очередь обязан:", options: ["собрать ценные вещи", "эвакуировать учащихся", "ожидать указаний", "укрыться в спортзале", "спрятаться под партами"], correct: "В" },
+        { text: "При невозможности покинуть образовательное учреждение по лестничным маршам необходимо:", options: ["использовать помощь учеников", "ждать спасателей", "задействовать связь", "эвакуироваться через окна", "использовать запасные выходы"], correct: "Е" },
+        { text: "При возникновении пожара в образовательном учреждении в первую очередь следует:", options: ["вызвать милицию", "вызвать пожарных", "уточнить действия у преподавателя", "оставаться на месте", "вызвать скорую"], correct: "С" },
+        { text: "Если сигнал «Воздушная тревога» застал вас на улице, необходимо:", options: ["укрыться в том районе, где застал сигнал", "позвать на помощь", "быстро попасть домой", "сообщить родственникам", "попасть в лечебное учреждение"], correct: "А" },
+        { text: "Основные усилия при аварийно-спасательных работах сосредоточиваются на:", options: ["расчистке проездов", "поиске пострадавших и оказании первой помощи", "вскрытии заваленных убежищ", "ликвидации очагов пожаров", "восстановлении энергоснабжения"], correct: "В" },
+        { text: "Наиболее безопасным местом в случае схода оползней, селей, обвалов и лавин являются:", options: ["ущелья", "склоны гор", "возвышенности с противоположной стороны", "большие деревья", "большие камни"], correct: "С" },
+        { text: "При внезапном наводнении до прибытия помощи следует:", options: ["занять ближайшее возвышенное место и подавать сигналы", "оставаться на месте и ждать указаний", "покинуть помещение", "спрятаться в подвале"], correct: "А" },
+        { text: "Если вы оказались в зоне лесного пожара, прежде всего необходимо:", options: ["покинуть место пожара по направлению ветра", "пригнуться к земле", "двигаться под прямым углом к огню", "накрыть голову мокрой одеждой", "покинуть место пожара перпендикулярно направлению ветра"], correct: "Е" },
+        { text: "Первичная зона химического заражения образуется в результате воздействия:", options: ["погодных условий", "первичного облака зараженного воздуха", "ветра", "облака при испарении ОВ", "солнца"], correct: "В" },
+        { text: "Наиболее сильной проникающей способностью обладает:", options: ["альфа-излучение", "бета-излучение", "гамма-излучение", "ультрафиолетовое", "инфракрасное"], correct: "С" },
+        { text: "Самым опасным излучением для человека является:", options: ["гамма-излучение", "альфа-излучение", "бета-излучение", "тепловое излучение", "ультрафиолетовое"], correct: "А" },
+        { text: "Медицинская сортировка пораженных проводится по следующим критериям:", options: ["опасности для окружающих, нуждаемости в помощи, очередности эвакуации", "общему состоянию", "степени опасности", "только по эвакуации", "половому признаку"], correct: "А" },
+        { text: "К мероприятиям первого этапа психолого-психиатрической помощи в зоне ЧС относится:", options: ["прогнозирование расстройств", "предупреждение панических реакций", "консультативная помощь", "лечение панических реакций", "установление диагнозов"], correct: "В" },
+        { text: "Химическое вещество, действие которого может вызвать острое или хроническое заболевание или гибель - это:", options: ["смертельная концентрация", "аварийное соединение", "токсическая доза", "опасное химическое вещество", "токсический комплекс"], correct: "D" },
+        { text: "Воздействия воды на очаг возгорания заключается в:", options: ["охлаждении и изоляции водяным паром", "изоляции пленкой воды", "добавлении негорючего вещества", "инертных свойствах", "нейтральных свойствах"], correct: "А" }
+    ];
+
+    // Проверяем количество вопросов
+    console.log("Всего вопросов в части 5:", QUESTIONS_PART5.length);
+
+    const TOTAL = QUESTIONS_PART5.length;
+    let userAnswers = new Array(TOTAL).fill(null);
+    let currentIndex = 0;
+    let resultShown = false;
+
+    const STORAGE_KEY = 'vmp_test_part5';
+    
+    function saveProgress() {
+        const data = { answers: userAnswers, lastIndex: currentIndex, resultShown: resultShown };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    
+    function loadProgress() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        try {
+            const data = JSON.parse(raw);
+            if (data.answers && data.answers.length === TOTAL) {
+                userAnswers = data.answers;
+                resultShown = data.resultShown || false;
+                currentIndex = (data.lastIndex !== undefined && data.lastIndex < TOTAL) ? data.lastIndex : 0;
+                return true;
+            }
+        } catch(e) {}
+        return false;
+    }
+
+    function isAllQuestionsAnswered() {
+        for (let i = 0; i < TOTAL; i++) {
+            if (userAnswers[i] === null) return false;
+        }
+        return true;
+    }
+
+    function computeScore() {
+        let correct = 0;
+        for (let i = 0; i < TOTAL; i++) {
+            if (userAnswers[i] && userAnswers[i].isCorrect === true) correct++;
+        }
+        return correct;
+    }
+
+    function updateNavAndStats() {
+        const score = computeScore();
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        document.getElementById("navScore").innerHTML = `✅ Правильно: ${score} / ${TOTAL}<br><span style="font-size:0.8rem;">📝 Отвечено: ${answeredCount}/${TOTAL}</span>`;
+        
+        const squares = document.querySelectorAll(".nav-quad");
+        for (let i = 0; i < TOTAL; i++) {
+            if (squares[i]) {
+                squares[i].classList.remove("answered-correct", "answered-wrong", "current", "unanswered");
+                if (userAnswers[i] !== null) {
+                    if (userAnswers[i].isCorrect) squares[i].classList.add("answered-correct");
+                    else squares[i].classList.add("answered-wrong");
+                } else {
+                    squares[i].classList.add("unanswered");
+                }
+                if (i === currentIndex && !resultShown && currentIndex < TOTAL) {
+                    squares[i].classList.add("current");
+                }
+            }
+        }
+        
+        if (!resultShown && currentIndex < TOTAL) {
+            document.getElementById("counterLabel").innerHTML = `Вопрос ${currentIndex+201} / 250`;
+            const ans = userAnswers[currentIndex];
+            document.getElementById("rightWrongBadge").innerHTML = ans ? (ans.isCorrect ? "✅ Отвечено верно" : "❌ Отвечено неверно") : "📌 Выберите вариант";
+        } else if (resultShown) {
+            document.getElementById("counterLabel").innerHTML = `Тест завершён`;
+        }
+        saveProgress();
+    }
+
+    function showResult() {
+        if (!isAllQuestionsAnswered()) {
+            alert(`Вы ответили только на ${userAnswers.filter(a => a !== null).length} из ${TOTAL} вопросов. Ответьте на все вопросы, чтобы увидеть результат.`);
+            return;
+        }
+        
+        resultShown = true;
+        const totalCorrect = computeScore();
+        const passed = totalCorrect > 30;
+        const statusText = passed ? "✅ ПОЗДРАВЛЯЕМ! ВЫ ПРОШЛИ ТЕСТ ✅" : "❌ К сожалению, ВЫ НЕ ПРОШЛИ (правильных ответов ≤ 30) ❌";
+        const message = passed ? `Вы набрали ${totalCorrect} из ${TOTAL} правильных ответов. Отличный результат!` : `Необходимо набрать более 30 баллов. Повторите материал.`;
+        
+        document.getElementById("quizCard").innerHTML = `
+            <div class="result-box">
+                <div class="result-status" style="color: ${passed ? '#2b7a3e' : '#b13b2d'}">${statusText}</div>
+                <div style="font-size: 1.9rem; font-weight:800; margin:10px 0">${totalCorrect} / ${TOTAL}</div>
+                <p style="margin: 16px 0">${message}</p>
+                <button class="restart-btn" id="finalRestartBtn">🔄 Пройти тест заново</button>
+            </div>
+        `;
+        const restartFinal = document.getElementById('finalRestartBtn');
+        if (restartFinal) restartFinal.addEventListener('click', () => fullReset());
+        updateNavAndStats();
+        saveProgress();
+    }
+
+    function renderCurrentQuestion() {
+        if (resultShown) return;
+        if (currentIndex >= TOTAL) currentIndex = TOTAL - 1;
+        
+        const q = QUESTIONS_PART5[currentIndex];
+        const answered = userAnswers[currentIndex];
+        const isLocked = answered !== null;
+        const letters = ['А', 'В', 'С', 'D', 'Е'];
+
+        let optionsHtml = '';
+        q.options.forEach((optText, idx) => {
+            const letter = letters[idx];
+            let extraClass = '';
+            if (isLocked) {
+                if (answered.selectedLetter === letter && answered.isCorrect) extraClass = 'correct-highlight';
+                else if (answered.selectedLetter === letter && !answered.isCorrect) extraClass = 'wrong-highlight';
+                else if (!answered.isCorrect && letter === q.correct) extraClass = 'correct-highlight';
+                else extraClass = 'disabled-opt';
+            }
+            optionsHtml += `
+                <div class="option ${extraClass}" data-letter="${letter}">
+                    <div class="option-letter">${letter}</div>
+                    <div class="option-text">${escapeHtml(optText)}</div>
+                </div>
+            `;
+        });
+
+        let feedbackHtml = '';
+        if (isLocked) {
+            feedbackHtml = answered.isCorrect 
+                ? `<div class="feedback" style="background:#e0f5e6; border-left-color:#2c8740;">✅ <strong>Верно!</strong> Правильный ответ — ${q.correct}.</div>`
+                : `<div class="feedback" style="background:#ffe2db; border-left-color:#c7362b;">❌ <strong>Неверно.</strong> Правильный вариант: ${q.correct}. Запомните!</div>`;
+        } else {
+            feedbackHtml = `<div class="feedback" style="background:#f0f4fa;">🔍 Выберите один из вариантов ответа.</div>`;
+        }
+
+        const nextDisabled = (!isLocked) ? 'disabled' : '';
+        const allAnswered = isAllQuestionsAnswered();
+        const showResultBtnHtml = allAnswered && !resultShown ? `<button class="show-result-btn" id="showResultBtn">📊 Показать результат</button>` : '';
+
+        const innerHtml = `
+            <div class="question-text">${escapeHtml(q.text)}</div>
+            <div class="options-list" id="optionsContainer">
+                ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+            <div class="action-buttons">
+                <button class="next-btn" id="nextBtn" ${nextDisabled}>➡ Далее</button>
+                <button class="reset-test-btn" id="internalResetBtn">🔄 Сброс</button>
+                ${showResultBtnHtml}
+            </div>
+        `;
+        document.getElementById("quizCard").innerHTML = innerHtml;
+
+        if (!isLocked) {
+            const optionDivs = document.querySelectorAll('.option');
+            optionDivs.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    if (resultShown) return;
+                    if (userAnswers[currentIndex] !== null) return;
+                    const clickedLetter = opt.getAttribute('data-letter');
+                    const isCorrect = (clickedLetter === q.correct);
+                    userAnswers[currentIndex] = { selectedLetter: clickedLetter, isCorrect: isCorrect };
+                    updateNavAndStats();
+                    renderCurrentQuestion();
+                });
+            });
+        }
+
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (userAnswers[currentIndex] === null) return;
+                if (currentIndex + 1 < TOTAL) {
+                    currentIndex++;
+                    renderCurrentQuestion();
+                    updateNavAndStats();
+                }
+            });
+        }
+
+        const showResultBtn = document.getElementById('showResultBtn');
+        if (showResultBtn) showResultBtn.addEventListener('click', () => showResult());
+
+        const resetLocal = document.getElementById('internalResetBtn');
+        if (resetLocal) resetLocal.addEventListener('click', () => fullReset());
+        updateNavAndStats();
+    }
+
+    function fullReset() {
+        userAnswers = new Array(TOTAL).fill(null);
+        currentIndex = 0;
+        resultShown = false;
+        renderCurrentQuestion();
+        buildNavGrid();
+        saveProgress();
+    }
+
+    function buildNavGrid() {
+        const grid = document.getElementById("questionGrid");
+        grid.innerHTML = '';
+        for (let i = 0; i < TOTAL; i++) {
+            const square = document.createElement('div');
+            square.classList.add('nav-quad', 'unanswered');
+            square.textContent = (i+201).toString();
+            square.addEventListener('click', () => {
+                if (resultShown) return;
+                if (i !== currentIndex && i >= 0 && i < TOTAL) {
+                    currentIndex = i;
+                    renderCurrentQuestion();
+                    updateNavAndStats();
+                }
+            });
+            grid.appendChild(square);
+        }
+        updateNavAndStats();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    window.addEventListener('load', () => {
+        const loaded = loadProgress();
+        buildNavGrid();
+        if (!loaded || (userAnswers.every(v => v === null) && !resultShown)) {
+            fullReset();
+        } else {
+            if (resultShown) {
+                const totalCorrect = computeScore();
+                const passed = totalCorrect > 30;
+                const statusText = passed ? "✅ ПОЗДРАВЛЯЕМ! ВЫ ПРОШЛИ ТЕСТ ✅" : "❌ К сожалению, ВЫ НЕ ПРОШЛИ ❌";
+                document.getElementById("quizCard").innerHTML = `
+                    <div class="result-box">
+                        <div class="result-status" style="color: ${passed ? '#2b7a3e' : '#b13b2d'}">${statusText}</div>
+                        <div style="font-size: 1.9rem; font-weight:800; margin:10px 0">${totalCorrect} / ${TOTAL}</div>
+                        <button class="restart-btn" id="finalRestartBtn">🔄 Пройти тест заново</button>
+                    </div>
+                `;
+                const restartFinal = document.getElementById('finalRestartBtn');
+                if (restartFinal) restartFinal.addEventListener('click', () => fullReset());
+                updateNavAndStats();
+            } else {
+                renderCurrentQuestion();
+                updateNavAndStats();
+            }
+        }
+    });
+    document.getElementById("globalResetBtn").addEventListener('click', () => fullReset());
+</script>
+</body>
+</html>
